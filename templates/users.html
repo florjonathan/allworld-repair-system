@@ -1,0 +1,48 @@
+{% extends 'base.html' %}{% block content %}
+<section class="page-card repair-list-page">
+  <div class="page-title list-title"><div><h1>User Accounts</h1><p>Admin can create, edit, and delete system users.</p></div></div>
+
+  <form class="grid user-form" method="post">
+    <input name="name" placeholder="Full name" required>
+    <input name="username" placeholder="Username" required>
+    <input name="password" placeholder="Password" required>
+    <select name="role" required>
+      <option value="technician">Technician</option>
+      <option value="frontdesk">Frontdesk</option>
+      <option value="manager">Manager</option>
+      <option value="admin">Admin</option>
+    </select>
+    <select name="branch_id">
+      <option value="">All branches / Admin</option>
+      {% for b in branches %}<option value="{{b.id}}">{{b.name}}</option>{% endfor %}
+    </select>
+    <button class="btn primary">Create User</button>
+  </form>
+
+  <div class="repair-list-table-wrap">
+    <table class="repair-list-table">
+      <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Branch</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td><b>{{u.name}}</b></td>
+          <td>{{u.username}}</td>
+          <td><span class="badge status-blue">{{u.role|title}}</span></td>
+          <td>{{u.branch.name if u.branch else 'All branches'}}</td>
+          <td>
+            <div class="action-buttons">
+              <a title="Edit user" href="{{url_for('edit_user', user_id=u.id)}}">✎</a>
+              {% if u.id != me.id %}
+              <form method="post" action="{{url_for('delete_user', user_id=u.id)}}" onsubmit="return confirm('Delete this user account? Existing repairs will be unassigned.');" style="display:inline">
+                <button class="mini-danger" title="Delete user" type="submit">🗑</button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

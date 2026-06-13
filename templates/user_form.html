@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% block content %}
+<section class="page-card repair-page narrow-form">
+  <div class="page-title"><h1>Edit User Account</h1><p>Update role, branch assignment, username, or password.</p></div>
+  <form method="post" class="form-section">
+    <label>Full Name *</label><input name="name" value="{{user.name}}" required>
+    <label>Username *</label><input name="username" value="{{user.username}}" required>
+    <label>New Password</label><input name="password" type="password" placeholder="Leave blank to keep current password">
+    <label>Role *</label>
+    <select name="role" required>
+      {% for role in ['technician','frontdesk','manager','admin'] %}<option value="{{role}}" {% if user.role==role %}selected{% endif %}>{{role|title}}</option>{% endfor %}
+    </select>
+    <label>Branch</label>
+    <select name="branch_id">
+      <option value="" {% if not user.branch_id %}selected{% endif %}>All branches / Admin</option>
+      {% for b in branches %}<option value="{{b.id}}" {% if user.branch_id==b.id %}selected{% endif %}>{{b.name}}</option>{% endfor %}
+    </select>
+    <div class="form-actions"><a href="{{url_for('users')}}" class="btn grey">Cancel</a><button class="btn primary">💾 Save User</button></div>
+  </form>
+</section>
+{% endblock %}

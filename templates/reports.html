@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="reports-page">
+  <div class="reports-head">
+    <div>
+      <h1>Reports</h1>
+      <p>View sales, repair performance, technician output, and branch results.</p>
+    </div>
+    <div class="report-range">{{ start.strftime('%b %d, %Y') }} - {{ end.strftime('%b %d, %Y') }}</div>
+  </div>
+
+  <form class="report-filters" method="get">
+    <div>
+      <label>View by</label>
+      <select name="period" onchange="this.form.submit()">
+        <option value="day" {% if period=='day' %}selected{% endif %}>Today</option>
+        <option value="week" {% if period=='week' %}selected{% endif %}>This Week</option>
+        <option value="month" {% if period=='month' %}selected{% endif %}>This Month</option>
+        <option value="year" {% if period=='year' %}selected{% endif %}>This Year</option>
+        <option value="custom" {% if period=='custom' %}selected{% endif %}>Custom Date</option>
+      </select>
+    </div>
+    {% if me.role == 'admin' %}
+    <div>
+      <label>Branch</label>
+      <select name="branch_id" onchange="this.form.submit()">
+        <option value="">All Branches</option>
+        {% for b in branches %}<option value="{{ b.id }}" {% if selected_branch_id==b.id %}selected{% endif %}>{{ b.name }}</option>{% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <div>
+      <label>From</label>
+      <input type="date" name="date_from" value="{{ start.isoformat() }}">
+    </div>
+    <div>
+      <label>To</label>
+      <input type="date" name="date_to" value="{{ end.isoformat() }}">
+    </div>
+    <div class="filter-action">
+      <button class="btn primary" type="submit">Apply</button>
+    </div>
+  </form>
+
+  <div class="report-cards">
+    <div class="report-card sales"><span>Total Sales</span><strong>₱{{ '%.2f'|format(total_sales) }}</strong><small>Repairs + customer orders</small></div>
+    <div class="report-card"><span>Repair Sales</span><strong>₱{{ '%.2f'|format(repair_sales) }}</strong><small>Service/repair revenue</small></div>
+    <div class="report-card"><span>Order Sales</span><strong>₱{{ '%.2f'|format(order_sales) }}</strong><small>Parts/device orders</small></div>
+    <div class="report-card profit"><span>Gross Profit</span><strong>₱{{ '%.2f'|format(profit) }}</strong><small>Sales less repair cost</small></div>
+  </div>
+
+  <div class="report-cards small-cards">
+    <div class="report-card"><span>Total Repairs</span><strong>{{ repairs|length }}</strong><small>Created within period</small></div>
+    <div class="report-card"><span>Completed</span><strong>{{ completed_count }}</strong><small>Completed/Released/Claimed</small></div>
+    <div class="report-card"><span>For Pick Up</span><strong>{{ pickup_count }}</strong><small>Ready for customer</small></div>
+    <div class="report-card"><span>In Progress</span><strong>{{ in_progress_count }}</strong><small>Still active</small></div>
+  </div>
+
+  <div class="report-grid">
+    <section class="report-panel">
+      <h2>Technician Performance</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Technician</th><th>Branch</th><th>Total Jobs</th><th>Completed</th><th>For Pick Up</th><th>Sales</th></tr></thead>
+          <tbody>
+          {% for t in technician_stats %}
+            <tr><td><b>{{ t.name }}</b></td><td>{{ t.branch }}</td><td>{{ t.total }}</td><td>{{ t.completed }}</td><td>{{ t.pickup }}</td><td>₱{{ '%.2f'|format(t.sales) }}</td></tr>
+          {% else %}
+            <tr><td colspan="6" class="empty-row">No technician activity for this period.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="report-panel">
+      <h2>Branch Performance</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Branch</th><th>Repairs</th><th>Completed</th><th>Orders</th><th>Sales</th></tr></thead>
+          <tbody>
+          {% for b in branch_stats %}
+            <tr><td><b>{{ b.name }}</b></td><td>{{ b.repairs }}</td><td>{{ b.completed }}</td><td>{{ b.orders }}</td><td>₱{{ '%.2f'|format(b.sales) }}</td></tr>
+          {% else %}
+            <tr><td colspan="5" class="empty-row">No branch activity for this period.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="report-panel wide-report">
+    <h2>Repair Records in Selected Period</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>JO No.</th><th>Date</th><th>Customer</th><th>Device</th><th>Problem</th><th>Technician</th><th>Status</th><th>Amount</th></tr></thead>
+        <tbody>
+        {% for r in repairs %}
+          <tr>
+            <td><b>{{ r.repair_no }}</b></td><td>{{ r.date_received.strftime('%b %d, %Y') }}</td><td>{{ r.customer.name }}</td><td>{{ r.device.device_name }}</td><td>{{ r.problem }}</td><td>{{ r.technician.name if r.technician else 'Unassigned' }}</td><td><span class="status-pill {{ r.status.replace(' ','') }}">{{ r.status }}</span></td><td>₱{{ '%.2f'|format(r.price or 0) }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="empty-row">No repair records found.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

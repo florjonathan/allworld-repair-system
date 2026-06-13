@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="breadcrumbs">Dashboard <span>›</span> Repairs <span>›</span> <b>{{'Edit Repair' if repair else 'New Repair'}}</b></div>
+
+<section class="page-card repair-page">
+  <div class="page-title">
+    <h1>{{'Edit' if repair else 'New'}} Repair</h1>
+    <p>{{ 'Update customer repair information and status' if repair else 'Create a new repair booking / job order' }}</p>
+  </div>
+
+  <form method="post" class="new-repair-form">
+    {% set tech_view = (me.role == 'technician' and repair) %}
+    {% set lock = 'disabled' if tech_view else '' %}
+    {% if me.role=='admin' and not repair %}
+    <div class="form-section full branch-select-section">
+      <h3>🏢 Branch Information</h3>
+      <div class="form-row cols-3">
+        <label>Branch *</label>
+        <select name="branch_id" required>
+          {% for b in branches %}<option value="{{b.id}}">{{b.name}}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="form-left">
+      <div class="form-section">
+        <h3>👤 Customer Information</h3>
+        <label>Customer Name *</label>
+        <input name="customer_name" value="{{repair.customer.name if repair else ''}}" required {{lock}}>
+
+        <div class="form-row cols-2">
+          <div><label>Mobile Number *</label><input name="phone" value="{{repair.customer.phone if repair else ''}}" {{lock}}></div>
+          <div><label>Alternative Number</label><input name="alt_phone" value="{{'' if not repair else ''}}" {{lock}}></div>
+        </div>
+
+        <label>Email Address</label>
+        <input name="email" value="{{repair.customer.email if repair else ''}}" {{lock}}>
+
+        <label>Address</label>
+        <textarea name="address" {{lock}}>{{'' if not repair else ''}}</textarea>
+      </div>
+
+      <div class="form-section">
+        <h3>📱 Device Information</h3>
+        <div class="form-row cols-2">
+          <div><label>Device Type *</label><select><option>Mobile Phone</option><option>Laptop</option><option>Printer</option><option>Tablet</option></select></div>
+          <div><label>Brand *</label><input name="brand" value="{{ repair.device.brand if repair and repair.device.brand is defined else '' }}" placeholder="Type brand, e.g. Apple, Samsung, Asus" {{lock}}></div>
+        </div>
+        <div class="form-row cols-2">
+          <div><label>Model *</label><input name="device_name" value="{{repair.device.device_name if repair else ''}}" required {{lock}}></div>
+          <div><label>Serial Number</label><input name="serial_number" value="{{'' if not repair else ''}}"></div>
+        </div>
+        <div class="form-row cols-2">
+          <div><label>IMEI Number</label><input name="imei_serial" value="{{repair.device.imei_serial if repair else ''}}" {{lock}}></div>
+          <div><label>Color</label><input name="color" value="{{'' if not repair else ''}}" {{lock}}></div>
+        </div>
+        <label>Accessories Received</label>
+        <div class="check-grid accessories">
+          <label><input type="checkbox"> Charger</label>
+          <label><input type="checkbox"> Cable</label>
+          <label><input type="checkbox"> Battery</label>
+          <label><input type="checkbox"> SIM Card</label>
+          <label><input type="checkbox"> Case</label>
+          <label><input type="checkbox"> Others</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-right">
+      <div class="job-box">
+        <div><label>JO Number (Auto Generated)</label><strong>{{repair.repair_no if repair else next_repair_no}}</strong></div>
+        <div><label>Date Received *</label><input type="date" name="date_received" value="{{repair.date_received if repair else today}}" required {{lock}}></div>
+        <div><label>Expected Release Date</label><input type="date" name="due_date" value="{{repair.due_date if repair and repair.due_date else ''}}" {{lock}}></div>
+      </div>
+
+      <div class="form-row cols-3 compact-row">
+        <div><label>Assigned Technician *</label><select name="technician_id" {{lock}}> <option value="">Unassigned</option>{% for t in technicians %}<option value="{{t.id}}" {% if repair and repair.technician_id==t.id %}selected{% endif %}>{{t.name}}</option>{% endfor %}</select></div>
+        <div><label>Priority</label><select><option>Normal</option><option>Urgent</option><option>High</option></select></div>
+        <div><label>Status</label><select name="status">{% for s in ['For Checking','In Progress','Waiting Parts','For Pick Up','Completed','Released','Cancelled'] %}<option {% if repair and repair.status==s %}selected{% endif %}>{{s}}</option>{% endfor %}</select></div>
+      </div>
+
+      <div class="form-section repair-details-section">
+        <div class="details-main">
+          <h3>🧰 Repair Details</h3>
+          <label>Warranty Status</label>
+          <div class="radio-row"><label><input type="radio" name="warranty"> In Warranty</label><label><input type="radio" name="warranty"> Out of Warranty</label></div>
+          <label>Problem / Customer Complaint *</label>
+          <textarea name="problem" required {{lock}}>{{repair.problem if repair else ''}}</textarea>
+          <label>Technician Initial Findings</label>
+          <textarea name="diagnosis">{{repair.diagnosis if repair else ''}}</textarea>
+          {% if repair %}<label>Repair Remarks / Technician Notes</label><textarea name="repair_notes" placeholder="Update repair action, findings, parts used, or reason if not repairable...">{{repair.repair_notes if repair else ''}}</textarea>{% endif %}
+        </div>
+        <div class="condition-box">
+          <label>Physical Condition</label>
+          <div class="check-list">
+            <label><input type="checkbox"> Scratches</label>
+            <label><input type="checkbox"> Dent</label>
+            <label><input type="checkbox"> Cracked LCD</label>
+            <label><input type="checkbox"> Missing Screw</label>
+            <label><input type="checkbox"> Water Damage</label>
+            <label><input type="checkbox"> Opened Before</label>
+            <label><input type="checkbox"> Others</label>
+          </div>
+          <input placeholder="Specify...">
+        </div>
+      </div>
+
+      <div class="bottom-grid">
+        <div class="form-section payment-section">
+          <h3>💵 Payment Information</h3>
+          <div class="form-row cols-2">
+            <div><label>Diagnostic Fee</label><input type="number" step="0.01" name="cost" value="{{repair.cost if repair else ''}}" {{lock}}></div>
+            <div><label>Repair Estimate</label><input type="number" step="0.01" name="price" value="{{repair.price if repair else ''}}" placeholder="Enter amount" {{lock}}></div>
+          </div>
+          <div class="form-row cols-2">
+            <div><label>Down Payment</label><input type="number" step="0.01" placeholder="Enter amount"></div>
+            <div><label>Balance</label><input value="₱ 0.00" disabled></div>
+          </div>
+          <label>Payment Status</label>
+          <select><option>Pending</option><option>Paid</option><option>Partial</option></select>
+        </div>
+
+        <div class="form-section photo-section">
+          <h3>📌 Device Photos</h3>
+          <div class="photo-grid">
+            <div class="photo-card">⇧<b>Front View</b><span>Upload photo</span></div>
+            <div class="photo-card">⇧<b>Back View</b><span>Upload photo</span></div>
+            <div class="photo-card">⇧<b>Damage / Others</b><span>Upload photo</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        {% if not repair %}
+          <button type="button" class="btn light">Save as Draft</button>
+          <a href="{{url_for('repairs')}}" class="btn grey">Cancel</a>
+          <button class="btn primary" name="action" value="create">📋 Create Job Order</button>
+          <button class="btn outline" name="action" value="create_print">🖨 Create & Print JO</button>
+        {% else %}
+          {% if can_access_orders() %}<a href="{{url_for('new_order', repair_id=repair.id)}}" class="btn outline">📦 Add Parts/Device Order</a>{% endif %}
+          <a href="{{url_for('repairs')}}" class="btn grey">Cancel</a>
+          <button class="btn primary">💾 Save Changes</button>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+</section>
+{% endblock %}

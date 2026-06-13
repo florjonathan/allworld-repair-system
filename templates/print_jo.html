@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Print JO - {{ repair.repair_no }}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #f5f5f5; color: #111827; }
+    .toolbar { position: sticky; top: 0; background: white; border-bottom: 1px solid #e5e7eb; padding: 14px 24px; display: flex; gap: 12px; justify-content: flex-end; z-index: 10; }
+    .btn { border: 1px solid #d90429; background: #d90429; color: white; border-radius: 8px; padding: 10px 18px; text-decoration: none; font-weight: 700; cursor: pointer; }
+    .btn.light { background: white; color: #d90429; }
+    .page { width: 8.5in; height: 11in; margin: 24px auto; background: white; padding: 0.28in; box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+    .copy { height: 5.12in; padding: 0.12in 0.08in; overflow: hidden; }
+    .cut-line { height: 0.2in; display: flex; align-items: center; justify-content: center; color: #6b7280; font-size: 11px; letter-spacing: 1px; border-top: 1px dashed #111827; border-bottom: 1px dashed #111827; margin: 0.06in 0; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #d90429; padding-bottom: 8px; margin-bottom: 8px; }
+    .brand { color: #d90429; font-size: 24px; font-weight: 900; line-height: .9; }
+    .brand span { display: block; font-size: 14px; }
+    .copy-label { display: inline-block; background: #d90429; color: #fff; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 800; margin-bottom: 4px; }
+    .jo-title { text-align: right; }
+    .jo-title h1 { margin: 0; color: #d90429; font-size: 18px; }
+    .jo-title strong { font-size: 20px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .section { border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+    .section h2 { margin: 0 0 6px; font-size: 11px; color: #d90429; text-transform: uppercase; }
+    .row { display: grid; grid-template-columns: 105px 1fr; gap: 5px; padding: 2px 0; font-size: 11px; }
+    .label { color: #6b7280; }
+    .value { font-weight: 700; }
+    .full { grid-column: 1 / -1; }
+    .signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 24px; }
+    .sig { text-align: center; border-top: 1px solid #111827; padding-top: 5px; font-size: 11px; }
+    .note { font-size: 10px; color: #374151; line-height: 1.35; }
+    .store-copy .brand { font-size: 22px; }
+    .store-copy .section { padding: 8px; }
+    .store-copy .row { grid-template-columns: 95px 1fr; font-size: 12px; padding: 3px 0; }
+    .store-copy .jo-title strong { font-size: 22px; }
+    .tape-note { border: 2px dashed #d90429; border-radius: 8px; padding: 7px; font-size: 12px; font-weight: 700; text-align: center; color: #d90429; margin-top: 6px; }
+    @page { size: letter; margin: 0; }
+    @media print {
+      body { background: white; }
+      .toolbar { display: none; }
+      .page { width: 8.5in; height: 11in; margin: 0; box-shadow: none; padding: 0.28in; page-break-after: avoid; }
+      .copy { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="{{ url_for('repairs') }}" class="btn light">Back to Repair List</a>
+    <button onclick="window.print()" class="btn">Print</button>
+  </div>
+
+  <main class="page">
+    <section class="copy customer-copy">
+      <div class="header">
+        <div>
+          <div class="brand">Allworld<span>Communications</span></div>
+          <div class="copy-label">CUSTOMER COPY</div>
+        </div>
+        <div class="jo-title">
+          <h1>JOB ORDER</h1>
+          <strong>{{ repair.repair_no }}</strong><br>
+          <small>Date Received: {{ repair.date_received.strftime('%B %d, %Y') if repair.date_received else '' }}</small>
+        </div>
+      </div>
+
+      <div class="grid">
+        <section class="section">
+          <h2>Customer Information</h2>
+          <div class="row"><div class="label">Customer</div><div class="value">{{ repair.customer.name }}</div></div>
+          <div class="row"><div class="label">Mobile</div><div class="value">{{ repair.customer.phone or '-' }}</div></div>
+          <div class="row"><div class="label">Email</div><div class="value">{{ repair.customer.email or '-' }}</div></div>
+        </section>
+
+        <section class="section">
+          <h2>Job Order Details</h2>
+          <div class="row"><div class="label">Status</div><div class="value">{{ repair.status }}</div></div>
+          <div class="row"><div class="label">Technician</div><div class="value">{{ repair.technician.name if repair.technician else 'Unassigned' }}</div></div>
+          <div class="row"><div class="label">Release Date</div><div class="value">{{ repair.due_date.strftime('%B %d, %Y') if repair.due_date else '-' }}</div></div>
+        </section>
+
+        <section class="section">
+          <h2>Device Information</h2>
+          <div class="row"><div class="label">Device</div><div class="value">{{ repair.device.device_name }}</div></div>
+          <div class="row"><div class="label">IMEI / Serial</div><div class="value">{{ repair.device.imei_serial or '-' }}</div></div>
+        </section>
+
+        <section class="section">
+          <h2>Payment Information</h2>
+          <div class="row"><div class="label">Diagnostic Fee</div><div class="value">₱ {{ '%.2f'|format(repair.cost or 0) }}</div></div>
+          <div class="row"><div class="label">Repair Estimate</div><div class="value">₱ {{ '%.2f'|format(repair.price or 0) }}</div></div>
+        </section>
+
+        <section class="section full">
+          <h2>Repair Details</h2>
+          <div class="row"><div class="label">Complaint</div><div class="value">{{ repair.problem }}</div></div>
+          <div class="row"><div class="label">Findings</div><div class="value">{{ repair.diagnosis or '-' }}</div></div>
+        </section>
+
+        <section class="section full note">
+          <h2>Terms and Acknowledgment</h2>
+          Please keep this copy and present it when claiming the device. Allworld Communications is not liable for unclaimed items after the allowed claim period unless otherwise agreed in writing.
+        </section>
+      </div>
+
+      <div class="signatures">
+        <div class="sig">Customer Signature</div>
+        <div class="sig">Authorized Personnel</div>
+      </div>
+    </section>
+
+    <div class="cut-line">✂ CUT HERE ✂</div>
+
+    <section class="copy store-copy">
+      <div class="header">
+        <div>
+          <div class="brand">Allworld<span>Communications</span></div>
+          <div class="copy-label">STORE COPY / GADGET TAG</div>
+        </div>
+        <div class="jo-title">
+          <h1>JOB ORDER</h1>
+          <strong>{{ repair.repair_no }}</strong><br>
+          <small>{{ repair.date_received.strftime('%B %d, %Y') if repair.date_received else '' }}</small>
+        </div>
+      </div>
+
+      <div class="grid">
+        <section class="section">
+          <h2>Customer</h2>
+          <div class="row"><div class="label">Name</div><div class="value">{{ repair.customer.name }}</div></div>
+          <div class="row"><div class="label">Mobile</div><div class="value">{{ repair.customer.phone or '-' }}</div></div>
+        </section>
+
+        <section class="section">
+          <h2>Device</h2>
+          <div class="row"><div class="label">Unit</div><div class="value">{{ repair.device.device_name }}</div></div>
+          <div class="row"><div class="label">IMEI/Serial</div><div class="value">{{ repair.device.imei_serial or '-' }}</div></div>
+        </section>
+
+        <section class="section">
+          <h2>Repair Status</h2>
+          <div class="row"><div class="label">Status</div><div class="value">{{ repair.status }}</div></div>
+          <div class="row"><div class="label">Technician</div><div class="value">{{ repair.technician.name if repair.technician else 'Unassigned' }}</div></div>
+          <div class="row"><div class="label">Release</div><div class="value">{{ repair.due_date.strftime('%B %d, %Y') if repair.due_date else '-' }}</div></div>
+        </section>
+
+        <section class="section">
+          <h2>Problem</h2>
+          <div class="row"><div class="label">Complaint</div><div class="value">{{ repair.problem }}</div></div>
+          <div class="row"><div class="label">Findings</div><div class="value">{{ repair.diagnosis or '-' }}</div></div>
+        </section>
+      </div>
+
+      <div class="tape-note">Tape this store copy to the customer gadget after cutting.</div>
+      <div class="signatures">
+        <div class="sig">Received By</div>
+        <div class="sig">Released By</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.addEventListener('load', function () {
+      setTimeout(function () { window.print(); }, 500);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block content %}
+<section class="page-card repair-page narrow-form">
+  <div class="page-title"><h1>Edit Customer</h1><p>Update customer information.</p></div>
+  <form method="post" class="form-section">
+    <label>Customer Name *</label><input name="name" value="{{customer.name}}" required>
+    <label>Mobile Number</label><input name="phone" value="{{customer.phone}}">
+    <label>Email Address</label><input name="email" value="{{customer.email}}">
+    {% if me.role=='admin' %}<label>Branch</label><select name="branch_id">{% for b in branches %}<option value="{{b.id}}" {% if customer.branch_id==b.id %}selected{% endif %}>{{b.name}}</option>{% endfor %}</select>{% endif %}
+    <div class="form-actions"><a href="{{url_for('customers')}}" class="btn grey">Cancel</a><button class="btn primary">💾 Save Customer</button></div>
+  </form>
+</section>
+{% endblock %}

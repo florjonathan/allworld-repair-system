@@ -1,0 +1,84 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>{{ order.order_no }} - Purchase Order</title>
+  <style>
+    *{box-sizing:border-box}
+    body{font-family:Arial,Helvetica,sans-serif;margin:0;color:#111;background:#fff;font-size:11px;line-height:1.15}
+    .page{width:210mm;min-height:297mm;margin:0 auto;padding:8mm}
+    .copy{height:133mm;border:1px solid #111;border-radius:7px;padding:6mm;position:relative;overflow:hidden;display:flex;flex-direction:column}
+    .copy + .cut{height:10mm;display:flex;align-items:center;justify-content:center;color:#777;font-size:10px;letter-spacing:2px}
+    .cut:before,.cut:after{content:"";height:1px;border-top:1px dashed #777;flex:1}.cut span{padding:0 8px}
+    .header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #d9001b;padding-bottom:6px;margin-bottom:6px;flex:0 0 auto}
+    .brand{font-size:22px;font-weight:800;color:#d9001b;line-height:.9}.brand small{font-size:12px;color:#d9001b}.copy-title{text-align:right}.copy-title h2{margin:0;color:#d9001b;font-size:16px}.po-no{font-size:19px;font-weight:800;margin-top:2px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}.box{border:1px solid #ddd;border-radius:5px;padding:6px;margin-bottom:6px}.box h3{font-size:11px;color:#d9001b;margin:0 0 5px}.row{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:2.5px 0;gap:8px}.row:last-child{border-bottom:0}.label{font-weight:bold;color:#555}.value{text-align:right;word-break:break-word}.notes{min-height:24px;max-height:34px;overflow:hidden;border:1px solid #eee;border-radius:4px;padding:5px}.signatures{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px;flex:0 0 auto}.sig{border-top:1px solid #111;text-align:center;padding-top:3px;margin-top:16px}.footer{font-size:9px;color:#555;border-top:1px solid #eee;padding-top:4px;margin-top:auto;flex:0 0 auto}.tag-copy .copy-title h2:after{content:" / GADGET TAG"}.tag-copy .grid{grid-template-columns:1fr}.tag-copy .box{margin-bottom:5px}.tag-copy .large-no{font-size:24px;color:#d9001b;font-weight:900;text-align:center;border:2px dashed #d9001b;border-radius:8px;padding:6px;margin:6px 0}.tag-copy .footer{font-size:10px;color:#111}.no-print{width:210mm;margin:10px auto;text-align:right}.btn{display:inline-block;background:#d9001b;color:#fff;border:0;border-radius:6px;padding:10px 18px;font-weight:bold;cursor:pointer;text-decoration:none}
+    @page{size:A4;margin:0}
+    @media print{.no-print{display:none}.page{margin:0;padding:7mm}.copy{height:132mm;break-inside:avoid}.copy + .cut{height:9mm}}
+  </style>
+</head>
+<body onload="setTimeout(function(){window.print()}, 400)">
+  <div class="no-print"><button class="btn" onclick="window.print()">Print PO</button></div>
+  <div class="page">
+    <section class="copy">
+      <div class="header">
+        <div class="brand">Allworld<br><small>Communications</small></div>
+        <div class="copy-title"><h2>CUSTOMER COPY</h2><div class="po-no">{{ order.order_no }}</div><div>Purchase / Customer Order</div></div>
+      </div>
+      <div class="grid">
+        <div class="box"><h3>Customer Information</h3>
+          <div class="row"><span class="label">Name</span><span class="value">{{ order.customer.name }}</span></div>
+          <div class="row"><span class="label">Mobile</span><span class="value">{{ order.customer.phone }}</span></div>
+          <div class="row"><span class="label">Email</span><span class="value">{{ order.customer.email }}</span></div>
+          <div class="row"><span class="label">Branch</span><span class="value">{{ order.branch.name }}</span></div>
+        </div>
+        <div class="box"><h3>Order Information</h3>
+          <div class="row"><span class="label">Order Date</span><span class="value">{{ order.order_date.strftime('%b %d, %Y') }}</span></div>
+          <div class="row"><span class="label">Expected Arrival</span><span class="value">{{ order.expected_date.strftime('%b %d, %Y') if order.expected_date else '-' }}</span></div>
+          <div class="row"><span class="label">Status</span><span class="value">{{ order.status }}</span></div>
+          <div class="row"><span class="label">Linked JO</span><span class="value">{{ order.repair.repair_no if order.repair else '-' }}</span></div>
+        </div>
+      </div>
+      <div class="box"><h3>Item Details</h3>
+        <div class="row"><span class="label">Type</span><span class="value">{{ order.order_type }}</span></div>
+        <div class="row"><span class="label">Item / Device</span><span class="value">{{ order.item_name }}</span></div>
+        <div class="row"><span class="label">Brand / Model</span><span class="value">{{ order.brand_model or '-' }}</span></div>
+        <div class="row"><span class="label">Quantity</span><span class="value">{{ order.quantity }}</span></div>
+        <div class="row"><span class="label">Supplier</span><span class="value">{{ order.supplier or '-' }}</span></div>
+      </div>
+      <div class="grid">
+        <div class="box"><h3>Payment</h3>
+          <div class="row"><span class="label">Total Price</span><span class="value">₱ {{ '%.2f'|format(order.price) }}</span></div>
+          <div class="row"><span class="label">Down Payment</span><span class="value">₱ {{ '%.2f'|format(order.down_payment) }}</span></div>
+          <div class="row"><span class="label">Balance</span><span class="value">₱ {{ '%.2f'|format(order.price - order.down_payment) }}</span></div>
+        </div>
+        <div class="box"><h3>Notes</h3><div class="notes">{{ order.notes or 'No special notes.' }}</div></div>
+      </div>
+      <div class="signatures"><div class="sig">Customer Signature</div><div class="sig">Authorized Staff</div></div>
+      <div class="footer">Please present this copy when claiming the ordered item. Down payments are subject to store policy.</div>
+    </section>
+    <div class="cut"><span>CUT HERE</span></div>
+    <section class="copy tag-copy">
+      <div class="header">
+        <div class="brand">Allworld<br><small>Communications</small></div>
+        <div class="copy-title"><h2>STORE COPY</h2><div class="po-no">{{ order.order_no }}</div></div>
+      </div>
+      <div class="large-no">{{ order.order_no }}</div>
+      <div class="grid">
+        <div class="box"><h3>Attach / Tape this copy to customer gadget or reserved item</h3>
+          <div class="row"><span class="label">Customer</span><span class="value">{{ order.customer.name }}</span></div>
+          <div class="row"><span class="label">Mobile</span><span class="value">{{ order.customer.phone }}</span></div>
+          <div class="row"><span class="label">Item</span><span class="value">{{ order.item_name }}</span></div>
+          <div class="row"><span class="label">Brand / Model</span><span class="value">{{ order.brand_model or '-' }}</span></div>
+          <div class="row"><span class="label">Qty</span><span class="value">{{ order.quantity }}</span></div>
+          <div class="row"><span class="label">Expected Arrival</span><span class="value">{{ order.expected_date.strftime('%b %d, %Y') if order.expected_date else '-' }}</span></div>
+          <div class="row"><span class="label">Balance</span><span class="value">₱ {{ '%.2f'|format(order.price - order.down_payment) }}</span></div>
+          <div class="row"><span class="label">Linked JO</span><span class="value">{{ order.repair.repair_no if order.repair else '-' }}</span></div>
+        </div>
+        <div class="box"><h3>Notes</h3><div class="notes">{{ order.notes or 'No special notes.' }}</div></div>
+      </div>
+      <div class="footer"><b>STORE COPY / GADGET TAG:</b> Cut this half and tape it to the customer gadget, reserved part, or order pouch.</div>
+    </section>
+  </div>
+</body>
+</html>

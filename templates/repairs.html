@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="breadcrumbs">Dashboard <span>›</span> Repairs <span>›</span> <b>Repair List</b></div>
+<section class="page-card repair-list-page">
+  <div class="page-title list-title">
+    <div>
+      <h1>Repair List</h1>
+      <p>View and manage all repair bookings</p>
+    </div>
+    {% if can_create_repair() %}<a class="btn primary" href="{{ url_for('new_repair') }}">＋ New Repair</a>{% endif %}
+  </div>
+
+  <form class="list-filter-bar" method="get" action="{{ url_for('repairs') }}">
+    <div class="search-field"><input name="q" value="{{ search }}" placeholder="Search by customer, device, IMEI, serial, or JO number..."><span>⌕</span></div>
+    <select name="status"><option value="">All Status</option>{% for s in ['In Progress','For Pick Up','Completed','Cancelled'] %}<option value="{{s}}" {% if status==s %}selected{% endif %}>{{s}}</option>{% endfor %}</select>
+    <select name="technician_id"><option value="">All Technicians</option>{% for t in technicians %}<option value="{{t.id}}" {% if technician_id==t.id %}selected{% endif %}>{{t.name}}</option>{% endfor %}</select>
+    <select name="priority"><option value="">All Priorities</option><option {% if priority=='Normal' %}selected{% endif %}>Normal</option><option {% if priority=='High' %}selected{% endif %}>High</option><option {% if priority=='Low' %}selected{% endif %}>Low</option></select>
+    <input class="date-range" name="date_range" value="{{ date_range or 'May 01, 2024 - May 31, 2024' }}">
+    <button class="btn primary export-btn" type="button">⇧ Export</button>
+  </form>
+
+  <div class="repair-tabs">
+    <a class="active" href="{{ url_for('repairs') }}">All Repairs ({{ counts.all }})</a>
+    <a href="{{ url_for('repairs', status='In Progress') }}">In Progress ({{ counts.in_progress }})</a>
+    <a href="{{ url_for('repairs', status='For Pick Up') }}">For Pick Up ({{ counts.pickup }})</a>
+    <a href="{{ url_for('repairs', status='Completed') }}">Completed ({{ counts.completed }})</a>
+    <a href="{{ url_for('repairs', status='Cancelled') }}">Cancelled ({{ counts.cancelled }})</a>
+  </div>
+
+  <div class="repair-list-table-wrap">
+    <table class="repair-list-table">
+      <thead><tr><th><input type="checkbox"></th><th>JO Number</th><th>Date Received</th><th>Customer</th><th>Device</th><th>Problem</th><th>Technician</th><th>Status</th><th>Priority</th><th>Due Date</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for r in repairs %}
+        {% set p = 'High' if 'power' in r.problem|lower or 'screen' in r.problem|lower else ('Low' if loop.index % 7 == 0 else 'Normal') %}
+        <tr>
+          <td><input type="checkbox"></td>
+          <td><a class="jo-link" href="{{ url_for('edit_repair', repair_id=r.id) }}">{{ r.repair_no.replace('AR-', 'AWR-') }}</a></td>
+          <td>{{ r.date_received.strftime('%b %d, %Y') if r.date_received else '-' }}</td>
+          <td><b>{{ r.customer.name }}</b><small>{{ r.customer.phone or '0917 123 4567' }}</small></td>
+          <td><b>{{ r.device.device_name }}</b><small>{{ r.device.imei_serial or 'Midnight Black' }}</small></td>
+          <td>{{ r.problem }}</td>
+          <td><span class="tech-avatar">{{ (r.technician.name[0] if r.technician else '?') }}</span> {{ r.technician.name if r.technician else '-' }}</td>
+          <td><span class="status-pill {{ r.status|replace(' ','') }}">{{ r.status }}</span></td>
+          <td><span class="priority-pill {{ p|lower }}">{{ p }}</span></td>
+          <td>{{ r.due_date.strftime('%b %d, %Y') if r.due_date else '-' }}</td>
+          <td><div class="action-buttons"><a href="{{ url_for('edit_repair', repair_id=r.id) }}">⊙</a><a href="{{ url_for('edit_repair', repair_id=r.id) }}">⋮</a></div></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="11" class="empty-row">No repair records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-footer">
+    <span>Showing 1 to {{ repairs|length }} of {{ counts.all }} entries</span>
+    <div class="pager"><button disabled>‹</button><button class="active">1</button><button>2</button><button>3</button><span>...</span><button>16</button><button>›</button><select><option>8 / page</option><option>25 / page</option></select></div>
+  </div>
+</section>
+{% endblock %}

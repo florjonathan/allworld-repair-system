@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="login-page">
+  <div class="login-card">
+    <div class="login-logo">Allworld<br><span>Communications</span></div>
+    <h1>Repair Management System</h1>
+    <p class="login-subtitle">Sign in to manage repairs, customer orders, branches, and reports.</p>
+    <form method="post" class="login-form">
+      <label>Username</label>
+      <input name="username" placeholder="Enter username" required autofocus>
+      <label>Password</label>
+      <input name="password" type="password" placeholder="Enter password" required>
+      <button class="btn primary" type="submit">Login</button>
+    </form>
+    <p class="demo-login">Demo admin: <b>admin</b> / <b>admin123</b></p>
+  </div>
+</div>
+{% endblock %}

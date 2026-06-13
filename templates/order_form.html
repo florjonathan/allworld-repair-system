@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="breadcrumbs">Dashboard <span>›</span> Customer Orders <span>›</span> <b>{{'Edit Order' if order else 'New Order'}}</b></div>
+<section class="page-card repair-page">
+  <div class="page-title"><h1>{{'Edit' if order else 'New'}} Customer Order</h1><p>Use this when a customer orders parts, accessories, or a new device.</p></div>
+  <form method="post" class="new-repair-form order-form">
+    {% if me.role=='admin' and not order %}
+    <div class="form-section full branch-select-section"><h3>🏢 Branch Information</h3><select name="branch_id" required>{% for b in branches %}<option value="{{b.id}}">{{b.name}}</option>{% endfor %}</select></div>
+    {% endif %}
+    <div class="form-left">
+      <div class="form-section"><h3>👤 Customer Information</h3>
+        <label>Customer Name *</label><input name="customer_name" value="{{ order.customer.name if order else (repair.customer.name if repair else '') }}" required>
+        <div class="form-row cols-2"><div><label>Mobile Number *</label><input name="phone" value="{{ order.customer.phone if order else (repair.customer.phone if repair else '') }}"></div><div><label>Email Address</label><input name="email" value="{{ order.customer.email if order else (repair.customer.email if repair else '') }}"></div></div>
+      </div>
+      <div class="form-section"><h3>📦 Order Item</h3>
+        <div class="form-row cols-2"><div><label>Order Type *</label><select name="order_type"><option {% if order and order.order_type=='Part' %}selected{% endif %}>Part</option><option {% if order and order.order_type=='Device' %}selected{% endif %}>Device</option><option {% if order and order.order_type=='Accessory' %}selected{% endif %}>Accessory</option></select></div><div><label>Quantity</label><input type="number" name="quantity" value="{{order.quantity if order else 1}}"></div></div>
+        <label>Part / Device Name *</label><input name="item_name" value="{{order.item_name if order else ''}}" placeholder="Example: iPhone 13 Battery, Samsung LCD, iPhone 15" required>
+        <label>Brand / Model</label><input name="brand_model" value="{{order.brand_model if order else ''}}" placeholder="Example: Apple iPhone 13">
+        <label>Supplier / Source</label><input name="supplier" value="{{order.supplier if order else ''}}" placeholder="Optional supplier name">
+        <label>Notes</label><textarea name="notes" placeholder="Customer request, color, storage, special order details...">{{order.notes if order else ''}}</textarea>
+      </div>
+    </div>
+    <div class="form-right">
+      <div class="job-box">
+        <div><label>Order Number</label><strong>{{order.order_no if order else next_order_no}}</strong></div>
+        <div><label>Order Date *</label><input type="date" name="order_date" value="{{order.order_date if order else today}}" required></div>
+        <div><label>Expected Arrival Date</label><input type="date" name="expected_date" value="{{order.expected_date if order and order.expected_date else ''}}"></div>
+      </div>
+      {% if repair %}<input type="hidden" name="repair_id" value="{{repair.id}}"><div class="form-section"><h3>🔗 Linked Repair</h3><p>This order is linked to JO <b>{{repair.repair_no}}</b> for {{repair.device.device_name}}.</p></div>{% endif %}
+      <div class="form-section payment-section"><h3>💵 Payment Information</h3>
+        <div class="form-row cols-2"><div><label>Total Selling Price</label><input type="number" step="0.01" name="price" value="{{order.price if order else ''}}"></div><div><label>Down Payment</label><input type="number" step="0.01" name="down_payment" value="{{order.down_payment if order else ''}}"></div></div>
+        <label>Status</label><select name="status">{% for s in ['Ordered','Waiting Supplier','Arrived','Claimed','Cancelled'] %}<option {% if order and order.status==s %}selected{% endif %}>{{s}}</option>{% endfor %}</select>
+      </div>
+      <div class="form-section"><h3>📌 Status Guide</h3><p><b>Ordered</b> - customer requested item.</p><p><b>Waiting Supplier</b> - already sourced/ordered from supplier.</p><p><b>Arrived</b> - item is ready for installation or pickup.</p><p><b>Claimed</b> - released to customer.</p></div>
+      <div class="form-actions">
+        <a href="{{url_for('orders')}}" class="btn grey">Cancel</a>
+        {% if order %}
+          <button class="btn primary" name="action" value="save">💾 Save Changes</button>
+          <a href="{{url_for('print_po', order_id=order.id)}}" class="btn outline" target="_blank">🖨 Print PO</a>
+        {% else %}
+          <button class="btn primary" name="action" value="save">💾 Create Customer Order</button>
+          <button class="btn outline" name="action" value="create_print">🖨 Create & Print PO</button>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+</section>
+{% endblock %}

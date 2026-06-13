@@ -1,0 +1,80 @@
+{% extends 'base.html' %}{% block content %}
+<div class="dashboard-modern">
+  <div class="dashboard-toolbar">
+    <div>
+      <h1>Dashboard</h1>
+      <p>Repair monitoring and quick job order overview</p>
+    </div>
+    {% if me.role=='admin' %}
+    <form class="branch-filter">
+      <select name='branch_id' onchange='this.form.submit()'>
+        <option value=''>All Branches</option>
+        {% for b in branches %}<option value='{{b.id}}' {% if selected_branch==b.id %}selected{% endif %}>{{b.name}}</option>{% endfor %}
+      </select>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class='dashboard-cards'>
+    <div class="dash-card total"><div><span>Total Repairs</span><strong>{{stats.total_repairs}}</strong><small>All Time</small></div><i>▣</i></div>
+    <div class="dash-card progress"><div><span>In Progress</span><strong>{{stats.in_progress}}</strong><small>Currently</small></div><i>◷</i></div>
+    <div class="dash-card completed"><div><span>Completed</span><strong>{{stats.completed}}</strong><small>This Month</small></div><i>✓</i></div>
+    <div class="dash-card pickup"><div><span>For Pick Up</span><strong>{{stats.pickup}}</strong><small>Ready</small></div><i>▢</i></div>
+  </div>
+
+  <section class="dashboard-table-card">
+    <div class='dashboard-section-head'>
+      <div><h2>Repair Records</h2><p>Latest repair bookings across selected branch</p></div>
+      {% if can_create_repair() %}<a class='btn primary' href='{{url_for("new_repair")}}'>＋ New Repair</a>{% endif %}
+    </div>
+
+    <div class="dash-filters">
+      <form action='{{url_for("repairs")}}' class="search-field">
+        <input name='q' placeholder='Search by customer, device, IMEI, serial...'>
+        <button type="submit">⌕</button>
+      </form>
+      <select onchange="if(this.value) window.location='{{url_for('repairs')}}?status='+this.value">
+        <option value="">All Status</option>
+        <option>In Progress</option>
+        <option>For Pick Up</option>
+        <option>Completed</option>
+        <option>Cancelled</option>
+      </select>
+      <select onchange="if(this.value) window.location='{{url_for('repairs')}}?technician_id='+this.value">
+        <option value="">All Technicians</option>
+        {% for b in branches %}{% endfor %}
+      </select>
+      <button class="calendar-btn" type="button">▦</button>
+    </div>
+
+    <div class="dash-table-wrap">
+      <table class="dash-table">
+        <thead><tr><th>No.</th><th>Date</th><th>Customer</th><th>Device</th><th>Problem</th><th>Technician</th><th>Status</th><th>Due Date</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for r in repairs %}
+          <tr>
+            <td>{{r.repair_no}}</td>
+            <td>{{r.date_received.strftime('%b %d, %Y') if r.date_received else '-'}}</td>
+            <td>{{r.customer.name}}</td>
+            <td>{{r.device.device_name}}</td>
+            <td>{{r.problem}}</td>
+            <td>{{r.technician.name if r.technician else 'Unassigned'}}</td>
+            {% set cls = r.status|replace(' ','') %}
+            <td><span class='status-pill {{cls}}'>{{r.status}}</span></td>
+            <td>{{r.due_date.strftime('%b %d, %Y') if r.due_date else '-'}}</td>
+            <td><div class="dash-actions"><a title="View" href='{{url_for("edit_repair",repair_id=r.id)}}'>👁</a><a title="Edit" href='{{url_for("edit_repair",repair_id=r.id)}}'>✎</a></div></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="9" class="empty-row">No repair records yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="dash-footer">
+      <span>Showing 1 to {{repairs|length}} of {{stats.total_repairs}} entries</span>
+      <div class="dash-pager"><button disabled>‹</button><button class="active">1</button><button>2</button><button>3</button><span>...</span><button>16</button><button>›</button></div>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Allworld Repair System</title><link rel='stylesheet' href='{{ url_for("static", filename="style.css") }}'></head><body>
+{% if me %}
+<aside>
+  <div class='logo'>Allworld<br><span>Communications</span></div>
+  <a class="{{'active' if request.endpoint=='dashboard' else ''}}" href='{{url_for("dashboard")}}'>⌂ Dashboard</a>
+  <div class="nav-label">REPAIRS</div>
+  {% if can_create_repair() %}<a class="{{'active soft' if request.endpoint=='new_repair' else ''}}" href='{{url_for("new_repair")}}'>▣ New Repair</a>{% endif %}
+  <a class="{{'active soft' if request.endpoint in ['repairs','edit_repair'] else ''}}" href='{{url_for("repairs")}}'>▣ Repair List</a>
+  {% if can_access_orders() %}<a class="{{'active soft' if request.endpoint in ['orders','new_order','edit_order'] else ''}}" href='{{url_for("orders")}}'>▣ Customer Orders</a>{% endif %}
+  <a href='#'>⌕ Search</a>
+  {% if me.role != 'technician' %}
+  <div class="nav-label">MANAGEMENT</div>
+  <a class="{{'active soft' if request.endpoint in ['customers','edit_customer'] else ''}}" href='{{url_for("customers")}}'>♧ Customers</a>
+  {% if me.role=='admin' %}
+    <a class="{{'active soft' if request.endpoint=='branches' else ''}}" href='{{url_for("branches")}}'>▯ Branches</a>
+    <a class="{{'active soft' if request.endpoint=='users' else ''}}" href='{{url_for("users")}}'>♡ User Accounts</a>
+  {% endif %}
+  {% if me.role in ['admin','manager'] %}<a class="{{'active soft' if request.endpoint=='reports' else ''}}" href='{{url_for("reports")}}'>▱ Reports</a>{% endif %}
+  {% endif %}
+  <a class="logout-link" href='{{url_for("logout")}}'>⏻ Logout</a>
+  <div class='brand'><div>Allworld</div><small>AUTHORIZED SERVICE PARTNER</small></div>
+</aside>
+{% endif %}
+<main class='{% if not me %}full auth-main{% endif %}'>
+{% if me %}<header><button type="button" class="hamburger" id="sidebarToggle" title="Show / hide menu">☰</button><form action='{{url_for("repairs")}}'><input name='q' placeholder='Search repairs, customers, devices, IMEI, serial...'><button>⌕</button></form><div class="top-user"><div class="notif-wrap"><button type="button" class="notif-btn" id="notifToggle" title="Notifications">🔔{% if notifications.total > 0 %}<b>{{notifications.total}}</b>{% endif %}</button><div class="notif-dropdown" id="notifDropdown"><h4>Notifications</h4><a href="{{url_for('repairs', status='For Pick Up')}}"><span>Ready for pickup</span><strong>{{notifications.ready_pickup}}</strong></a><a href="{{url_for('repairs')}}"><span>Overdue repairs</span><strong>{{notifications.overdue_repairs}}</strong></a>{% if can_access_orders() %}<a href="{{url_for('orders', status='Arrived')}}"><span>Customer orders arrived</span><strong>{{notifications.arrived_orders}}</strong></a><a href="{{url_for('orders')}}"><span>Pending customer orders</span><strong>{{notifications.pending_orders}}</strong></a>{% endif %}</div></div><span class="avatar">{{me.name[:2]|upper}}</span><div>{{me.name}}<small>{{me.role|title}}{% if me.branch %} • {{me.branch.name}}{% endif %}</small></div><a class="top-logout" href="{{url_for('logout')}}">Logout</a></div></header>{% endif %}
+{% with messages=get_flashed_messages(with_categories=true) %}{% for cat,msg in messages %}<p class='alert {{cat}}'>{{msg}}</p>{% endfor %}{% endwith %}{% block content %}{% endblock %}</main>
+<script>
+(function(){
+  const sidebarToggle = document.getElementById('sidebarToggle');
+  if (sidebarToggle) {
+    sidebarToggle.addEventListener('click', function(){ document.body.classList.toggle('sidebar-collapsed'); });
+  }
+  const notifToggle = document.getElementById('notifToggle');
+  const notifDropdown = document.getElementById('notifDropdown');
+  if (notifToggle && notifDropdown) {
+    notifToggle.addEventListener('click', function(e){ e.stopPropagation(); notifDropdown.classList.toggle('show'); });
+    document.addEventListener('click', function(){ notifDropdown.classList.remove('show'); });
+  }
+})();
+</script>
+</body></html>

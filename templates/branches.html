@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>Branches</h2>
+    <p>Admin can add, edit, and delete all branches.</p>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <h3>Add Branch</h3>
+  <form class="grid branch-form" method="post" action="{{ url_for('branches') }}">
+    <input name="name" placeholder="Branch name" required>
+    <input name="address" placeholder="Address">
+    <button class="btn primary" type="submit">Add Branch</button>
+  </form>
+</div>
+
+<div class="card branch-admin-card">
+  <table class="admin-table branch-table">
+    <thead>
+      <tr>
+        <th>Branch</th>
+        <th>Address</th>
+        <th class="action-col">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in branches %}
+      <tr>
+        <td colspan="3" class="branch-edit-row">
+          <form class="branch-inline-form" method="post" action="{{ url_for('edit_branch', branch_id=b.id) }}">
+            <input name="name" value="{{ b.name }}" required>
+            <input name="address" value="{{ b.address }}">
+            <button class="btn small primary" type="submit">Save Edit</button>
+          </form>
+          <form class="branch-delete-form" method="post" action="{{ url_for('delete_branch', branch_id=b.id) }}" onsubmit="return confirm('Delete this branch? This will also remove related customers, repairs, customer orders, and non-admin users assigned to this branch.');">
+            <button class="btn small danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3">No branches found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
